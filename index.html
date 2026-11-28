@@ -264,7 +264,7 @@ $("docs").innerHTML=D.map(([n,p])=>`<li><a href="${e(p)}">${n}</a></li>`).join("
 
 // ---- Tareas y Prácticas: lista de PDF + visor integrado ----
 // PDF fijos (visibles para todos): sube el archivo a la carpeta doc/ y agrega ["Nombre","doc/archivo.pdf"].
-const P={tareas:[],practicas:D.filter(([n])=>n.startsWith("Práctica"))};
+const P={tareas:[["Cotización de los 6 equipos de cómputo","doc/Cotizacion de los 6 equipos de computo.pdf"],["6 equipos de cómputo: Intel y AMD","doc/6 equipos de computo Intel y AMD.pdf"],["Gamas de equipos de cómputo: características","doc/Gamas de equipos de computo caracteristicas.pdf"],["Tipos de memoria RAM desde DDR3","doc/Tipos de memoria RAM desde DDR3.pdf"],["Procesadores Intel y AMD","doc/Procesadores Intel y AMD.pdf"]],practicas:D.filter(([n])=>n.startsWith("Práctica"))};
 $("content").insertAdjacentHTML("beforeend",S.map(s=>`<section class="u" id="${s.id}"><h2>${s.t}</h2><p class="lead">${s.d}</p>
 <div class="bar"><button class="btn" type="button">+ Agregar PDF</button><input type="file" accept="application/pdf,.pdf" multiple hidden><span class="note" role="status"></span></div>
 <div class="pdfs"></div></section>`).join(""));
@@ -280,7 +280,8 @@ const drop=async id=>{try{await st("readwrite",s=>s.delete(id))}catch(x){}const 
 function pdfItem({name,url,id},sec){
   const d=document.createElement("details"),s=document.createElement("summary"),b=document.createElement("div"),t=document.createElement("div"),a=document.createElement("a");
   s.textContent=name;b.className="body";t.className="tools";
-  a.className="btn";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Abrir en pestaña nueva";t.append(a);
+  a.className="btn";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Abrir en pestaña nueva";
+  const dl=document.createElement("a");dl.className="btn";dl.href=url;dl.download=name+".pdf";dl.textContent="Descargar PDF";t.append(a,dl);
   if(id!=null){const x=document.createElement("button");x.type="button";x.className="btn del";x.textContent="Quitar";
     x.onclick=async()=>{if(confirm(`¿Quitar «${name}» de esta lista?`)){await drop(id);showPdfs(sec)}};t.append(x)}
   b.append(t);d.append(s,b);
