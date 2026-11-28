@@ -259,12 +259,12 @@ S.map(s=>`<a href="#${s.id}"><div class="ph" aria-hidden="true">PDF</div><b>${s.
 $("content").innerHTML=U.map(u=>`<section class="u" id="${u.id}"><h2>${u.t}</h2><p class="lead">${u.d}</p>`+
 u.s.map(([t,h,im],i)=>`<details${i?"":" open"}><summary>${t}</summary><div class="body">${h}`+
 im.map(f=>`<figure><img src="img/${e(f)}" alt="${t}" loading="lazy" onerror="this.closest('figure').remove()"></figure>`).join("")+`</div></details>`).join("")+`</section>`).join("");
-const D=[["Bibliografías","Bibliografías.pdf"],["Práctica 1","doc/Reporte Primera Practica.2- XimeNu.pdf"],["Práctica 2","doc/Reporte Practica 2.pdf"],["Procesadores","doc/Procesadores.pdf"],["Práctica 3","doc/Memorias RAM. Practica 3.pdf"],["Gamas de equipos de cómputo","doc/Gamas de equipos de computo.pdf"],["Diseños de cómputo","doc/Diseño de computo.pdf"],["Cotización","doc/Cotización.pdf"],["Práctica 4","doc/Reporte Practica 4-1.pdf"]];
+const D=[["Bibliografías","Bibliografías.pdf"],["Práctica 1","doc/Practica 1.pdf"],["Práctica 2","doc/Practica 2.pdf"],["Procesadores","doc/Procesadores.pdf"],["Práctica 3","doc/Practica 3.pdf"],["Gamas de equipos de cómputo","doc/Gamas de equipos de computo.pdf"],["Diseños de cómputo","doc/Diseño de computo.pdf"],["Cotización","doc/Cotización.pdf"],["Práctica 4","doc/Reporte Practica 4-1.pdf"]];
 $("docs").innerHTML=D.map(([n,p])=>`<li><a href="${e(p)}">${n}</a></li>`).join("");
 
 // ---- Tareas y Prácticas: lista de PDF + visor integrado ----
 // PDF fijos (visibles para todos): sube el archivo a la carpeta doc/ y agrega ["Nombre","doc/archivo.pdf"].
-const P={tareas:[["Cotización de los 6 equipos de cómputo","doc/Cotizacion de los 6 equipos de computo.pdf"],["6 equipos de cómputo: Intel y AMD","doc/6 equipos de computo Intel y AMD.pdf"],["Gamas de equipos de cómputo: características","doc/Gamas de equipos de computo caracteristicas.pdf"],["Tipos de memoria RAM desde DDR3","doc/Tipos de memoria RAM desde DDR3.pdf"],["Procesadores Intel y AMD","doc/Procesadores Intel y AMD.pdf"]],practicas:D.filter(([n])=>n.startsWith("Práctica"))};
+const P={tareas:[["Cotización de los 6 equipos de cómputo","doc/Cotizacion de los 6 equipos de computo.pdf"],["6 equipos de cómputo: Intel y AMD","doc/6 equipos de computo Intel y AMD.pdf"],["Gamas de equipos de cómputo: características","doc/Gamas de equipos de computo caracteristicas.pdf"],["Tipos de memoria RAM desde DDR3","doc/Tipos de memoria RAM desde DDR3.pdf"],["Procesadores Intel y AMD","doc/Procesadores Intel y AMD.pdf"]],practicas:[["Práctica 1","doc/Practica 1.pdf"],["Práctica 2","doc/Practica 2.pdf"],["Práctica 3","doc/Practica 3.pdf"],["Práctica 4",null]]};
 $("content").insertAdjacentHTML("beforeend",S.map(s=>`<section class="u" id="${s.id}"><h2>${s.t}</h2><p class="lead">${s.d}</p>
 <div class="bar"><button class="btn" type="button">+ Agregar PDF</button><input type="file" accept="application/pdf,.pdf" multiple hidden><span class="note" role="status"></span></div>
 <div class="pdfs"></div></section>`).join(""));
@@ -280,6 +280,7 @@ const drop=async id=>{try{await st("readwrite",s=>s.delete(id))}catch(x){}const 
 function pdfItem({name,url,id},sec){
   const d=document.createElement("details"),s=document.createElement("summary"),b=document.createElement("div"),t=document.createElement("div"),a=document.createElement("a");
   s.textContent=name;b.className="body";t.className="tools";
+  if(!url){b.innerHTML='<p class="empty">Esta sección todavía no tiene archivo.</p>';d.append(s,b);return d}
   a.className="btn";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Abrir en pestaña nueva";
   const dl=document.createElement("a");dl.className="btn";dl.href=url;dl.download=name+".pdf";dl.textContent="Descargar PDF";t.append(a,dl);
   if(id!=null){const x=document.createElement("button");x.type="button";x.className="btn del";x.textContent="Quitar";
@@ -292,7 +293,7 @@ const blobUrls={};
 async function showPdfs(sec){
   const box=document.querySelector(`#${sec} .pdfs`);
   (blobUrls[sec]||[]).forEach(URL.revokeObjectURL);blobUrls[sec]=[];box.textContent="";
-  const items=P[sec].map(([name,p])=>({name,url:e(p)}));
+  const items=P[sec].map(([name,p])=>({name,url:p&&e(p)}));
   (await saved(sec)).forEach(f=>{const url=URL.createObjectURL(new Blob([f.blob],{type:"application/pdf"}));blobUrls[sec].push(url);items.push({name:f.name,url,id:f.id})});
   if(!items.length){box.innerHTML='<p class="empty">Aún no hay archivos. Usa «Agregar PDF» para añadir el primero.</p>';return}
   items.forEach(it=>box.append(pdfItem(it,sec)));
